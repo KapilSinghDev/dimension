@@ -112,6 +112,17 @@
 * {
   cursor: none !important;
 }
+body:has(.landing-page) .landing-page,
+body:has(.landing-page) .landing-page * {
+  cursor: auto !important;
+}
+body:has(.landing-page) .landing-page a,
+body:has(.landing-page) .landing-page button {
+  cursor: pointer !important;
+}
+body:has(.landing-page) .smooth-cursor {
+  display: none !important;
+}
 @layer base {
   * {
     @apply border-border outline-ring/50;
