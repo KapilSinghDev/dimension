@@ -190,7 +190,7 @@ export default function TeamIssues() {
       <div className="flex h-full w-full flex-col gap-3 overflow-hidden rounded-sm border border-border bg-card pt-4 px-6 pb-6 md:pt-5 md:px-8 md:pb-8">
         <div className="flex flex-wrap items-center gap-4 justify-between">
           <div className="flex gap-1 items-baseline">
-            <h1 className="text-[16px] tracking-tight text-foreground">
+            <h1 className="text-[16px] font-medium tracking-tight text-foreground">
               Issues
             </h1>
             {!isLoading && !error && (
@@ -293,15 +293,13 @@ export default function TeamIssues() {
                   config={col}
                   issues={issuesByStatus.get(col.status) ?? []}
                   onMove={moveIssue}
-                  footer={
-                    col.status === issue_status_enum.ACTIVE ? (
-                      <FastCreateIssue
-                        onOpen={() => setIsCreating("true")}
-                        onCancel={() => setIsCreating("false")}
-                        projects={projects}
-                        variant="kanban"
-                      />
-                    ) : undefined
+                  headerAction={
+                    <FastCreateIssue
+                      onOpen={() => setIsCreating("true")}
+                      onCancel={() => setIsCreating("false")}
+                      projects={projects}
+                      variant="kanban"
+                    />
                   }
                 />
               ))}

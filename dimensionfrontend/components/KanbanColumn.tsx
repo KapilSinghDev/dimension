@@ -20,16 +20,16 @@ type ColumnProps = {
   config: ColumnConfig;
   issues: IssueItems[];
   onMove: (issueId: string, target: issue_status_enum) => void;
-  footer?: ReactNode;
+  headerAction?: ReactNode;
 };
 
 export default function KanbanColumn({
   config,
   issues,
   onMove,
-  footer,
+  headerAction,
 }: ColumnProps) {
-  const { status, title, icon: Icon, iconClass, emptyHint } = config;
+  const { status, title, emptyHint } = config;
 
   const [{ isOver, canDrop }, dropRef] = useDrop(
     () => ({
@@ -58,12 +58,17 @@ export default function KanbanColumn({
         isTarget && "border-primary/50 bg-primary/5 p-8",
       )}
     >
-      <header className="flex items-center gap-2 px-1">
-        <Icon className={cn("h-4 w-4", iconClass)} />
-        <h3 className="text-sm font-stretch-50% text-foreground">{title}</h3>
-        <span className="rounded-full bg-background px-2 py-0.5 text-xs tabular-nums text-muted-foreground ring-1 ring-border">
-          {issues.length}
-        </span>
+      <header className="flex items-center justify-between gap-2 px-1">
+        <div className="flex min-w-0 items-center gap-2">
+          {/* <Icon className={cn("h-4 w-4", iconClass)} /> */}
+          <h3 className="text-sm font-stretch-50% font-medium text-foreground">
+            {title}
+          </h3>
+          <span className="rounded-full bg-background px-2 py-0.5 text-xs tabular-nums text-muted-foreground ring-1 ring-border">
+            {issues.length}
+          </span>
+        </div>
+        {headerAction}
       </header>
 
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto pr-0.5">
@@ -76,6 +81,9 @@ export default function KanbanColumn({
             priority={issue.priority}
             status={issue.status}
             projectTitle={issue.project?.title as string}
+            createdAt={issue.created_at}
+            deadline={issue.deadline}
+            label={issue.lable ?? issue.label}
           />
         ))}
 
@@ -89,8 +97,6 @@ export default function KanbanColumn({
             {emptyHint}
           </div>
         )}
-
-        {footer}
       </div>
     </section>
   );

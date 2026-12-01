@@ -22,6 +22,7 @@ import {
   Circle,
   Paperclip,
   MoreHorizontal,
+  Plus,
   User2,
   Tag,
   Flame,
@@ -180,7 +181,7 @@ export default function FastCreateIssue({
   if (variant === "kanban") {
     return (
       <TooltipProvider>
-        <div className="w-full">
+        <div className="relative flex justify-end">
           <AnimatePresence mode="wait">
             {!isOpen ? (
               <motion.div
@@ -194,10 +195,12 @@ export default function FastCreateIssue({
                   <TooltipTrigger asChild>
                     <Button
                       onClick={handleOpening}
-                      variant="secondary"
-                      className="w-full justify-start bg-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50 text-sm font-medium transition-all h-9"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="New issue"
+                      className="h-8 w-8 rounded-full text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
                     >
-                      + New issue
+                      <Plus className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent side="bottom">Add a new issue</TooltipContent>
@@ -210,7 +213,7 @@ export default function FastCreateIssue({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.98, y: -8 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
-                className="bg-background border rounded-xl shadow-sm p-4 space-y-4"
+                className="absolute right-0 top-full z-20 mt-2 w-[min(320px,calc(100vw-2rem))] space-y-4 rounded-xl border bg-background p-4 shadow-lg"
               >
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {/* Title + Status */}

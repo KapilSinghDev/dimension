@@ -10,14 +10,21 @@ import {
 } from "./ui/dropdown-menu";
 import {
   AlertCircle,
+  CalendarDays,
+  Clock3,
+  Bug,
   HelpCircle,
+  Lightbulb,
   LucideIcon,
   SignalHigh,
   SignalLow,
   SignalMedium,
+  Tag,
+  TrendingUp,
 } from "lucide-react";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useDrag } from "react-dnd";
+import { IssueLabel_enums } from "@/lib/enums";
 import { cn } from "@/lib/utils";
 
 type issueProps = {
@@ -27,6 +34,53 @@ type issueProps = {
   status: string;
   assignee: string;
   projectTitle: string;
+  createdAt?: string | Date;
+  deadline?: string | Date | null;
+  label?: string | null;
+};
+
+const issueLabelMap: Record<
+  string,
+  { label: string; icon: LucideIcon }
+> = {
+  [IssueLabel_enums.NoLabel]: { label: "No label", icon: Tag },
+  [IssueLabel_enums.Bug]: { label: "Bug", icon: Bug },
+  [IssueLabel_enums.Feature]: { label: "Feature", icon: Lightbulb },
+  [IssueLabel_enums.Improvement]: { label: "Improvement", icon: TrendingUp },
+};
+
+const formatDate = (value?: string | Date | null) => {
+  if (!value) return null;
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+};
+
+const formatTimeLeft = (value?: string | Date | null) => {
+  if (!value) return null;
+
+  const deadlineTime = new Date(value).getTime();
+  if (Number.isNaN(deadlineTime)) return null;
+
+  const difference = deadlineTime - Date.now();
+  const minutes = Math.floor(Math.abs(difference) / 60_000);
+  const days = Math.floor(minutes / 1_440);
+  const hours = Math.floor((minutes % 1_440) / 60);
+  const remainingMinutes = minutes % 60;
+  const duration =
+    days > 0
+      ? `${days}d ${hours}h`
+      : hours > 0
+        ? `${hours}h ${remainingMinutes}m`
+        : `${remainingMinutes}m`;
+
+  return difference < 0 ? `${duration} overdue` : `${duration} left`;
 };
 
 // Define assignee colors
@@ -51,18 +105,15 @@ const priorityMap: Record<
 // Status badge styles: soft tint + matching dot
 const statusStyles: Record<string, { badge: string; dot: string }> = {
   active: {
-    badge:
-      "bg-emerald-500/10 text-emerald-700",
+    badge: "bg-emerald-500/10 text-emerald-700",
     dot: "bg-emerald-500",
   },
   closed: {
-    badge:
-      "bg-violet-500/10 text-violet-700",
+    badge: "bg-violet-500/10 text-violet-700",
     dot: "bg-violet-500",
   },
   backlog: {
-    badge:
-      "bg-amber-500/10 text-amber-700",
+    badge: "bg-amber-500/10 text-amber-700",
     dot: "bg-amber-500",
   },
 };
@@ -78,6 +129,9 @@ const Issuebox = ({
   status,
   assignee,
   projectTitle,
+  createdAt,
+  deadline,
+  label,
 }: issueProps) => {
   const [query, setQuery] = useQueryStates({
     id: parseAsString,
@@ -103,6 +157,18 @@ const Issuebox = ({
   const current = priorityMap[issuePriority] || priorityMap.none;
   const PriorityIcon = current.icon;
   const statusStyle = statusStyles[status] ?? statusFallback;
+  const createdDate = formatDate(createdAt);
+  const deadlineDate = formatDate(deadline);
+  const timeLeft = formatTimeLeft(deadline);
+  const labelDetails = label
+    ? issueLabelMap[label.toLowerCase()] ?? {
+        label: label
+          .replace(/[_-]+/g, " ")
+          .replace(/\b\w/g, (letter) => letter.toUpperCase()),
+        icon: Tag,
+      }
+    : null;
+  const LabelIcon = labelDetails?.icon;
 
   // drag logic
   const [{ isDragging }, drag] = useDrag(
@@ -201,9 +267,41 @@ const Issuebox = ({
       </div>
 
       {/* Title */}
-      <h3 className="line-clamp-2 text-[13.5px] font-medium leading-snug tracking-tight text-card-foreground">
+      <p className="line-clamp-2 text-[13.5px] leading-snug tracking-tight text-card-foreground">
         {title}
-      </h3>
+      </p>
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+        {createdDate && (
+          <span className="inline-flex items-center gap-1">
+            <CalendarDays className="h-3 w-3 shrink-0" />
+            Created {createdDate}
+          </span>
+        )}
+        {deadlineDate && (
+          <span className="inline-flex items-center gap-1">
+            <Clock3 className="h-3 w-3 shrink-0" />
+            Due {deadlineDate}
+            {timeLeft && (
+              <span
+                className={
+                  timeLeft.endsWith("overdue")
+                    ? "font-medium text-destructive"
+                    : undefined
+                }
+              >
+                ({timeLeft})
+              </span>
+            )}
+          </span>
+        )}
+        {labelDetails && LabelIcon && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-medium text-muted-foreground">
+            <LabelIcon className="h-3 w-3 shrink-0" />
+            {labelDetails.label}
+          </span>
+        )}
+      </div>
 
       {/* Bottom row: Status + Assignee */}
       <div className="flex items-center justify-between gap-2">

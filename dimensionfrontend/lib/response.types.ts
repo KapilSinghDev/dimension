@@ -33,6 +33,8 @@ export interface IssueItems {
   issue_id: number;
   title: string;
   description?: string;
+  label?: IssueLabel_enums | null;
+  lable?: IssueLabel_enums | null;
   created_at: Date;
   created_by: number;
   deadline: Date;
