@@ -83,7 +83,7 @@ export default function KanbanColumn({
             projectTitle={issue.project?.title as string}
             createdAt={issue.created_at}
             deadline={issue.deadline}
-            label={issue.lable ?? issue.label}
+            label={issue.lable}
           />
         ))}
 

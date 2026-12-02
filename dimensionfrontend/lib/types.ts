@@ -1,5 +1,6 @@
 import {
   issue_status_enum,
+  IssueLabel_enums,
   priority_enum,
   project_health_enum,
   project_priority_enum,
@@ -65,7 +66,7 @@ export type issueCreate_type = {
   title: string;
   created_by: number;
   description?: string;
-  lable?: string;
+  lable?: IssueLabel_enums | null;
   assignee?: string;
   team?: string;
   deadline: Date;
