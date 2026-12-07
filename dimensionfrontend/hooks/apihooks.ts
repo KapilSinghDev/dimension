@@ -535,13 +535,29 @@ export const useGetResourceById = (id: string, enabled: boolean) => {
 };
 
 export const useGetResourceByProject = (projectId: string) => {
-  const queryClient = useQueryClient();
   const { data, isLoading, isError } = useQuery({
     queryKey: ["resources-batch"],
     queryFn: () => resourceApiClient.getResourceBatch(projectId),
     retry: false,
   });
   return { data, isLoading, isError };
+};
+
+export const useDeleteResource = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (resourceId: string) =>
+      resourceApiClient.deleteResource(resourceId),
+    onSuccess: (_data, resourceId) => {
+      queryClient.invalidateQueries({ queryKey: ["resources-batch"] });
+      queryClient.invalidateQueries({ queryKey: ["resource", resourceId] });
+      toast.success("Resource deleted successfully");
+    },
+    onError: () => {
+      toast.error("Failed to delete resource");
+    },
+  });
 };
 
 export const useUpdateResource = () => {

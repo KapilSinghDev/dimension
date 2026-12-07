@@ -109,10 +109,10 @@
   pointer-events: none;
   height: 0;
 }
-* {
+/* * {
   cursor: none !important;
-}
-body:has(.landing-page) .landing-page,
+} */
+/* body:has(.landing-page) .landing-page,
 body:has(.landing-page) .landing-page * {
   cursor: auto !important;
 }
@@ -122,7 +122,7 @@ body:has(.landing-page) .landing-page button {
 }
 body:has(.landing-page) .smooth-cursor {
   display: none !important;
-}
+} */
 @layer base {
   * {
     @apply border-border outline-ring/50;

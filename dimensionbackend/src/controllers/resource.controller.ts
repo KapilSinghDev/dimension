@@ -69,7 +69,7 @@ export class ResourceController {
   deleteResource = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params;
-
+      console.log("the id found for deleting resource is ", id);
       if (!id) {
         return res.status(400).json({ error: "Resource id is required" });
       }

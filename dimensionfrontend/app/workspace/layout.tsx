@@ -17,7 +17,7 @@ const Workspacelayout = ({
         <main className="flex-1 min-w-0 ">
           <DndProvider backend={HTML5Backend}>
             <Suspense>
-              <SmoothCursor />
+              {/* <SmoothCursor /> */}
               {children}
             </Suspense>
           </DndProvider>

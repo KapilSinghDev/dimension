@@ -73,7 +73,8 @@ const Tiptap = ({ resource_name, resource_content }: resourceProps) => {
 
     const payload = {
       ...resourcePayload,
-      resource_name: resourcePayload.resource_name || "Untitled",
+      resource_name:
+        resourcePayload.resource_name || resource_name || "Untitled",
       project_id: projectId as string,
     };
 
@@ -207,7 +208,7 @@ const Tiptap = ({ resource_name, resource_content }: resourceProps) => {
                 ["resource_name"]: e.target.value,
               }))
             }
-            value={resource_name}
+            defaultValue={resource_name}
           />
         </div>
         <div className="pl-0">

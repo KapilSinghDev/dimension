@@ -44,7 +44,7 @@ export default function RootLayout({
             <TooltipProvider>
               <NuqsAdapter>
                 <QueryProvider>
-                  <SmoothCursor />
+                  {/* <SmoothCursor /> */}
                   <Suspense>{children}</Suspense>
                 </QueryProvider>
               </NuqsAdapter>
