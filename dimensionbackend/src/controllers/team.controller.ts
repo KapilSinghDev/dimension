@@ -42,6 +42,18 @@ export class teamController {
     }
   };
 
+  findTeamsperuser = async (req: Request, res: Response) => {
+    try {
+      const token = req.headers.authorization?.split(" ")[1];
+      const { user_id } = jwt.decode(token as string) as userPayloadInterface;
+      const teams = await this.teamService.findTeamsperuser(user_id);
+      return res.status(200).json({ response: teams });
+    } catch (err) {
+      console.error("Error fetching user teams", err);
+      return res.status(500).json({ message: "Error fetching user teams" });
+    }
+  };
+
   getAllTeams = async (req: Request, res: Response) => {
     try {
       const requestedPage = Number(req.query.page);

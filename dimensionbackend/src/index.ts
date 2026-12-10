@@ -12,6 +12,8 @@ import { s3MediaRoutes } from "./routes/s3.routes";
 import organisationRouter from "@/routes/orgroutes";
 import { ResourceRouter } from "./routes/resourceroutes";
 import { testConnection } from "../lib/redis";
+import { Server } from "socket.io";
+import { createServer } from "node:http";
 // import "multer";
 const PORT = 8000;
 AppDataSource.initialize()
@@ -49,6 +51,8 @@ AppDataSource.initialize()
       res.send("Dimension backend running");
     });
     app.use("/dimension/api", dimension_app_router);
+    const httpServer = createServer(app);
+    const io = new Server(httpServer);
 
     app.listen(PORT, () => {
       console.log("Dimension app running on port ", PORT);

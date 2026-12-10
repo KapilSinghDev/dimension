@@ -108,3 +108,8 @@ export interface TeamListResponse {
   limit: number;
   totalPages: number;
 }
+
+export interface teamListresponse {
+  id: string;
+  name: string;
+}

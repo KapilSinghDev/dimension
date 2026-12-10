@@ -23,6 +23,7 @@ import {
   useGetProjectOptions,
   useGetProjects,
   useGetSingleIssue,
+  useGetTeamByUser,
   useUpdateProject,
 } from "@/hooks/apihooks";
 import { useQueryState } from "nuqs";
@@ -125,12 +126,24 @@ const Issuescreen = () => {
       setIssueProject(data.project.title);
     }
   }, [data]);
-  const handleIssueAttachToProject = (projectId: string, title: string) => {
+  const handleIssueAttachToProject = (projectId: string, _title: string) => {
     const updatedPayload = {
       ...mutatePayload,
       updateIssuePayload: {
         ...mutatePayload.updateIssuePayload,
         projectId,
+      },
+      singleIssue: true as boolean,
+    };
+    setMutatePayload(updatedPayload);
+    updateIsssue.mutate(updatedPayload);
+  };
+  const handleIssueAttachToTeam = (teamId: string, _title: string) => {
+    const updatedPayload = {
+      ...mutatePayload,
+      updateIssuePayload: {
+        ...mutatePayload.updateIssuePayload,
+        team: teamId,
       },
       singleIssue: true as boolean,
     };
@@ -155,6 +168,9 @@ const Issuescreen = () => {
       : issueDetails?.team?.name || "No team";
   const issueLabel = issueDetails?.lable || issueDetails?.label || "No label";
   const projectOptionsList = useGetProjectOptions();
+  const userTeams = useGetTeamByUser();
+  const userTeamOptions =
+    userTeams.data?.map((team) => ({ id: team.id, title: team.name })) ?? [];
 
   const detailItems = [
     {
@@ -193,7 +209,8 @@ const Issuescreen = () => {
       optionComponent: (
         <HoverSearchDropdown
           buttonLabel="Add a team"
-          options={projectOptionsList.data?.data.response} //to be changed
+          options={userTeamOptions}
+          onSelect={handleIssueAttachToTeam}
         />
       ),
     },

@@ -10,6 +10,10 @@ export class teamApi {
     return apiclient.get("/team", { params: { page } });
   }
 
+  getTeamsByUser() {
+    return apiclient.get("/user/team");
+  }
+
   createTeam(payload: create_team_dto_type) {
     return apiclient.post("/team/create", payload);
   }

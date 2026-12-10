@@ -12,6 +12,7 @@ export class teamRoute {
 
   private teamRoutesRegister() {
     (this.getTeams(),
+      this.getTeamsperuser(),
       this.getAllTeams(),
       this.createNewTeamRoute(),
       this.updateTeamRoute(),
@@ -30,6 +31,13 @@ export class teamRoute {
       "/team",
       authenticateUser,
       this.teamController.getAllTeams,
+    );
+  };
+  private getTeamsperuser = () => {
+    this.teamRouter.get(
+      "/user/team",
+      authenticateUser,
+      this.teamController.findTeamsperuser,
     );
   };
   private createNewTeamRoute = () => {

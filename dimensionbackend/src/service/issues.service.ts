@@ -105,14 +105,21 @@ class issueService {
       project,
       ...scalarFields
     } = issue as any;
-    const issueUpdated = await this.issueRepository.update(
-      { issue_id: issueId },
-      {
-        ...scalarFields,
-        ...(tarproject ? { project: tarproject } : {}),
-      },
-    );
+    let targetTeam: Teams | undefined;
+    if (typeof team === "string" && team.trim()) {
+      const foundTeam = await this.teamRepository.findOneBy({ team_id: team });
+      if (!foundTeam) {
+        throw new Error(`Team with ID ${team} not found`);
+      }
+      targetTeam = foundTeam;
+    }
 
+    Object.assign(existingIssue, scalarFields);
+    if (tarproject) existingIssue.project = tarproject;
+    if (targetTeam) existingIssue.team = targetTeam;
+
+    const issueUpdated = await this.issueRepository.save(existingIssue);
+    console.log("updated issue is ", issueUpdated);
     return issueUpdated;
   }
   async findIssue(issueId?: number | null, title?: string) {
@@ -125,6 +132,7 @@ class issueService {
             updated_by: true,
           },
           project: true,
+          team: true,
         },
       });
       return issue;

@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/command";
 
 interface OptionItem {
-  id: number;
+  id: number | string;
   title: string;
   icon?: React.ElementType;
 }
@@ -28,7 +28,7 @@ interface HoverSearchDropdownProps {
   buttonLabel: string;
   options: OptionItem[];
   selectedId?: string;
-  onSelect?: (projectId: string, title: string) => void;
+  onSelect?: (options: { entityId: string; fieldName: string }) => void;
   searchPlaceholder?: string;
 }
 
@@ -80,7 +80,11 @@ export const HoverSearchDropdown: React.FC<HoverSearchDropdownProps> = ({
                     key={option.id}
                     value={option.title}
                     onSelect={() => {
-                      onSelect?.(option.id.toString(), option.title);
+                      onSelect?.({
+                        entityId: option.id.toString(),
+                        fieldName:
+                          typeof option.id === "string" ? "project" : "team",
+                      });
                       setOpen(false);
                     }}
                     className="gap-2 rounded-md px-2 py-1.5 text-[13px] text-slate-700 data-[selected=true]:bg-slate-100 data-[selected=true]:text-slate-900"

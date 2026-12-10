@@ -75,6 +75,19 @@ export class teamService {
     });
     return team;
   };
+  findTeamsperuser = async (user_id: number) => {
+    const teams = await this.teamRepostiory
+      .createQueryBuilder("team")
+      .leftJoin("team.members", "member")
+      .leftJoin("team.admin", "admin")
+      .where("admin.user_id = :user_id", { user_id })
+      .orWhere("member.user_id = :user_id", { user_id })
+      .select(["team.team_id", "team.name"])
+      .distinct(true)
+      .getMany();
+
+    return teams.map(({ team_id, name }) => ({ id: team_id, name }));
+  };
   findallTeams = async (offset: number, limit: number) => {
     const [teams, total] = await this.teamRepostiory
       .createQueryBuilder("team")

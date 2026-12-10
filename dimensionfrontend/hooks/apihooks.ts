@@ -13,6 +13,7 @@ import {
   ProjectBatchResponse,
   ProjectOptionResponse,
   ProjectOverviewResponse,
+  teamListresponse,
 } from "@/lib/response.types";
 import {
   create_team_dto_type,
@@ -267,6 +268,18 @@ export const useGetTeamList = (page: number) => {
     queryFn: () =>
       teamApiClient.getAllTeams(page).then((response) => response.data),
     placeholderData: keepPreviousData,
+  });
+  return { data, isLoading, isError, error };
+};
+
+export const useGetTeamByUser = () => {
+  const { data, isLoading, isError, error } = useQuery<teamListresponse[]>({
+    queryKey: ["user-teams"],
+    queryFn: () =>
+      teamApiClient
+        .getTeamsByUser()
+        .then((response) => response.data.response),
+    retry: false,
   });
   return { data, isLoading, isError, error };
 };
