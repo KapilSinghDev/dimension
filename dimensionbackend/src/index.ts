@@ -16,15 +16,15 @@ import { Server } from "socket.io";
 import { createServer } from "node:http";
 // import "multer";
 const PORT = 8000;
+const corsConfiguration = {
+  origin: ["http://localhost:3000", "http://127.0.0.1:3000"],
+  credentials: true,
+};
+
 AppDataSource.initialize()
   .then(async () => {
     const app = express();
-    app.use(
-      cors({
-        origin: ["http://localhost:3000", "http://127.0.0.1:3000"],
-        credentials: true,
-      }),
-    );
+    app.use(cors(corsConfiguration));
     // app.use(express.urlencoded({ extended: true }));
     app.use(json());
     const routes_user = new authRoutes();
@@ -52,9 +52,24 @@ AppDataSource.initialize()
     });
     app.use("/dimension/api", dimension_app_router);
     const httpServer = createServer(app);
-    const io = new Server(httpServer);
+    const io = new Server(httpServer, { cors: corsConfiguration });
+    io.on("connection", (socket) => {
+      console.log("Client connected:", socket.id);
 
-    app.listen(PORT, () => {
+      socket.on(
+        "chat:message",
+        (msg: { text: string }, acknowledge?: (response: string) => void) => {
+          acknowledge?.("Received");
+          socket.broadcast.emit("chat:message", msg);
+        },
+      );
+
+      socket.on("disconnect", (reason) => {
+        console.log("Client disconnected:", socket.id, reason);
+      });
+    });
+
+    httpServer.listen(PORT, () => {
       console.log("Dimension app running on port ", PORT);
     });
   })
